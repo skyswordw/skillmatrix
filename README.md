@@ -68,6 +68,9 @@ Each assertion targets a `file` (relative to the workspace) with exactly one mat
 | `"equals": "..."` | content equals the value (both sides trimmed) |
 | `"contains": "..."` | content contains the substring |
 | `"matches": "regex"` | content matches the JS regex (raw content) |
+| `"json": { "path": "a.b.0", "equals": ... }` | the file parses as JSON and the value at the dot-path deep-equals `equals` |
+
+Seed input files into the workspace before the run with a top-level `"files"` map (`{ "data/input.txt": "..." }`), in addition to (or instead of) a `"fixture"` directory.
 
 ## CLI
 

@@ -7,6 +7,11 @@ export interface Assertion {
     equals?: string;
     contains?: string;
     matches?: string;
+    /** Assert that the file parses as JSON and the value at `path` deep-equals `equals`. */
+    json?: {
+        path: string;
+        equals: unknown;
+    };
 }
 /** A declarative behavioral test for one skill. */
 export interface TestSpec {
@@ -18,6 +23,8 @@ export interface TestSpec {
     agents: AgentId[];
     /** Optional directory copied into the workspace before the run. */
     fixture?: string;
+    /** Optional inline files (relative path -> contents) written into the workspace before the run. */
+    files?: Record<string, string>;
     assert: Assertion[];
     specPath: string;
     specDir: string;

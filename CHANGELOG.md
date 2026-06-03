@@ -6,7 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-06-03
+## [0.1.1] - 2026-06-04
+
+### Added
+- `json` assertion: assert that a produced file parses as JSON and the value at a
+  dot-path (e.g. `items.0.id`) deep-equals an expected value.
+- Inline `files` spec field: seed input files into the workspace before the run
+  (`{ "data/input.txt": "..." }`), alongside or instead of a `fixture` directory.
+- 4 more tests (26 total).
 
 Initial release: behavioral cross-agent testing for agent skills.
 
@@ -22,5 +29,6 @@ Initial release: behavioral cross-agent testing for agent skills.
 - 22 tests on `node:test`; zero runtime dependencies.
 - Feasibility proven by `spike/` and a live end-to-end run on both agents.
 
-[Unreleased]: https://github.com/skyswordw/skillmatrix/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/skyswordw/skillmatrix/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/skyswordw/skillmatrix/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/skyswordw/skillmatrix/releases/tag/v0.1.0

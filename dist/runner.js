@@ -1,6 +1,6 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname } from "node:path";
 import { evaluateAssertion } from "./assert.js";
 import { ADAPTERS } from "./agents.js";
 /** Run one (test x agent) cell: build an isolated workspace, install the skill, run the agent, assert. */
@@ -24,6 +24,13 @@ export function runCell(test, agent, executor, opts = {}) {
             const fx = resolve(test.specDir, test.fixture);
             if (existsSync(fx))
                 cpSync(fx, workspace, { recursive: true });
+        }
+        if (test.files) {
+            for (const [rel, content] of Object.entries(test.files)) {
+                const dest = join(workspace, rel);
+                mkdirSync(dirname(dest), { recursive: true });
+                writeFileSync(dest, content);
+            }
         }
         const skillDir = resolve(test.specDir, test.skill);
         if (!existsSync(skillDir))

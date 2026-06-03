@@ -25,7 +25,15 @@ function parseAssertion(a: unknown, specPath: string, i: number): Assertion {
       matchers++;
     }
   }
-  if (matchers === 0) throw new Error(`${specPath}: assert[${i}] needs one of exists/equals/contains/matches`);
+  if (o.json !== undefined) {
+    const j = o.json as Record<string, unknown>;
+    if (typeof j !== "object" || j === null || typeof j.path !== "string" || !("equals" in j)) {
+      throw new Error(`${specPath}: assert[${i}].json must be { path: string, equals: <value> }`);
+    }
+    out.json = { path: j.path, equals: j.equals };
+    matchers++;
+  }
+  if (matchers === 0) throw new Error(`${specPath}: assert[${i}] needs one of exists/equals/contains/matches/json`);
   return out;
 }
 
@@ -58,6 +66,17 @@ export function parseSpec(raw: unknown, specPath: string): TestSpec {
     specDir: dirname(specPath),
   };
   if (typeof o.fixture === "string" && o.fixture.trim()) spec.fixture = o.fixture;
+  if (o.files !== undefined) {
+    if (typeof o.files !== "object" || o.files === null || Array.isArray(o.files)) {
+      throw new Error(`${specPath}: "files" must be an object of path -> contents`);
+    }
+    const files: Record<string, string> = {};
+    for (const [k, v] of Object.entries(o.files)) {
+      if (typeof v !== "string") throw new Error(`${specPath}: files[${JSON.stringify(k)}] must be a string`);
+      files[k] = v;
+    }
+    spec.files = files;
+  }
   return spec;
 }
 
