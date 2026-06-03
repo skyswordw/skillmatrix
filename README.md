@@ -1,5 +1,9 @@
 # skillmatrix
 
+[![ci](https://github.com/skyswordw/skillmatrix/actions/workflows/ci.yml/badge.svg)](https://github.com/skyswordw/skillmatrix/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+![node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
+
 **Behavioral cross-agent testing for agent skills.** Run a skill *for real* on Claude Code and Codex, assert deterministic outcomes, and get a pass/fail behavior matrix.
 
 If [`skillport`](https://github.com/skyswordw/skillport) is the **static** check ("does this `SKILL.md` use anything that won't port?"), `skillmatrix` is the **behavioral** one: it actually runs the skill headlessly on each agent against an isolated workspace and checks what the skill *did*.

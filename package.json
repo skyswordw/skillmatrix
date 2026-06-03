@@ -17,6 +17,7 @@
     "build:test": "tsc -p tsconfig.test.json",
     "check": "tsc -p tsconfig.test.json --noEmit",
     "prepare": "npm run build",
+    "prepublishOnly": "npm run check && npm test",
     "start": "node dist/cli.js",
     "test": "npm run build:test && node --test 'dist-test/**/*.test.js'"
   },
