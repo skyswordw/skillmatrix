@@ -1,0 +1,9 @@
+{
+  "name": "make-marker creates the marker file",
+  "skill": "./skills/make-marker",
+  "prompt": "Use your make-marker skill now to create its marker file in the current working directory. Then stop.",
+  "agents": ["claude-code", "codex"],
+  "assert": [
+    { "file": "MARKER.txt", "equals": "skillmatrix-marker-ok" }
+  ]
+}

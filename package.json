@@ -1,0 +1,50 @@
+{
+  "name": "@skyswordw/skillmatrix",
+  "version": "0.1.0",
+  "description": "Behavioral cross-agent testing for agent skills: run a skill headlessly on Claude Code and Codex, assert deterministic outcomes, and get a pass/fail behavior matrix.",
+  "type": "module",
+  "bin": {
+    "skillmatrix": "./dist/cli.js"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "check": "tsc -p tsconfig.test.json --noEmit",
+    "prepare": "npm run build",
+    "start": "node dist/cli.js",
+    "test": "npm run build:test && node --test 'dist-test/**/*.test.js'"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill",
+    "claude-code",
+    "codex",
+    "testing",
+    "cross-agent",
+    "behavior",
+    "ci",
+    "cli"
+  ],
+  "author": "skywalker",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skyswordw/skillmatrix.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.3",
+    "typescript": "~6.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

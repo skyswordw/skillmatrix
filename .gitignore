@@ -1,0 +1,13 @@
+node_modules/
+dist-test/
+tmp/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+# spike artifacts (live agent runs)
+spike/ws-*/
+spike/*.out
+spike/*.err
+spike/codex-last.txt

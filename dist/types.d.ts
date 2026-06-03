@@ -1,0 +1,52 @@
+export type AgentId = "claude-code" | "codex";
+export declare const ALL_AGENTS: readonly AgentId[];
+/** A single deterministic assertion against the post-run workspace. Exactly one matcher. */
+export interface Assertion {
+    file: string;
+    exists?: boolean;
+    equals?: string;
+    contains?: string;
+    matches?: string;
+}
+/** A declarative behavioral test for one skill. */
+export interface TestSpec {
+    name: string;
+    /** Path to the skill directory (containing SKILL.md), relative to specDir. */
+    skill: string;
+    prompt: string;
+    /** Target agents (resolved; defaults to ALL_AGENTS). */
+    agents: AgentId[];
+    /** Optional directory copied into the workspace before the run. */
+    fixture?: string;
+    assert: Assertion[];
+    specPath: string;
+    specDir: string;
+}
+export interface AssertionResult {
+    assertion: Assertion;
+    pass: boolean;
+    detail: string;
+}
+export interface RunResult {
+    agent: AgentId;
+    ran: boolean;
+    exitCode: number;
+    exitOk: boolean;
+    durationMs: number;
+    workspace: string;
+    stdout: string;
+    stderr: string;
+    error?: string;
+}
+export interface CellResult {
+    testName: string;
+    agent: AgentId;
+    run: RunResult;
+    assertions: AssertionResult[];
+    pass: boolean;
+}
+export interface MatrixReport {
+    cells: CellResult[];
+    tests: string[];
+    agents: AgentId[];
+}
