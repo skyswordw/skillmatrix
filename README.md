@@ -98,6 +98,14 @@ npm run build    # emit dist/
 
 The agent runner is injectable (`AgentExecutor`), so the full orchestration is unit-tested without spawning real agents. The real executor (`src/exec.ts`) shells out to the CLIs.
 
+## Related
+
+Part of a small set of honest-by-default QA tools for AI-assisted development:
+
+- **[skillport](https://github.com/skyswordw/skillport)** — static cross-agent skill linter: does your `SKILL.md` port across agents?
+- **skillmatrix** (this repo) — behavioral cross-agent skill testing
+- **[claimcheck](https://github.com/skyswordw/claimcheck)** — a CI receipt for the claims your PR makes
+
 ## License
 
 MIT © skyswordw
