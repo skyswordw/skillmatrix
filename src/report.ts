@@ -25,31 +25,48 @@ export function summarize(cells: CellResult[]): Summary {
 const find = (cells: CellResult[], t: string, a: AgentId): CellResult | undefined =>
   cells.find((c) => c.testName === t && c.agent === a);
 
+export interface RenderOptions {
+  color?: boolean;
+  /** Matrix only (test name + per-agent marks), no failure detail. */
+  quiet?: boolean;
+}
+
+function paint(s: string, code: string, on: boolean): string {
+  return on ? `\x1b[${code}m${s}\x1b[0m` : s;
+}
+const mark = (pass: boolean, on: boolean): string => paint(pass ? "✓" : "✗", pass ? "32" : "31", on);
+
 /** Human-readable behavior matrix. */
-export function renderHuman(cells: CellResult[]): string {
+export function renderHuman(cells: CellResult[], opts: RenderOptions = {}): string {
+  const color = opts.color ?? false;
+  const quiet = opts.quiet ?? false;
   const m = buildMatrix(cells);
   const out: string[] = [];
   for (const t of m.tests) {
     const per = m.agents
       .map((a) => {
         const c = find(cells, t, a);
-        return `${a} ${c ? (c.pass ? "✓" : "✗") : "·"}`;
+        return `${a} ${c ? mark(c.pass, color) : "·"}`;
       })
       .join("  ·  ");
-    out.push(t);
+    out.push(paint(t, "1", color));
     out.push(`  ${per}`);
-    for (const a of m.agents) {
-      const c = find(cells, t, a);
-      if (!c || c.pass) continue;
-      out.push(`  ✗ ${a}:`);
-      if (c.run.error) out.push(`     run error: ${c.run.error}`);
-      else if (!c.run.exitOk) out.push(`     agent run did not succeed (exit ${c.run.exitCode})`);
-      for (const r of c.assertions) if (!r.pass) out.push(`     - ${r.detail}`);
+    if (!quiet) {
+      for (const a of m.agents) {
+        const c = find(cells, t, a);
+        if (!c || c.pass) continue;
+        out.push(`  ${paint("✗", "31", color)} ${a}:`);
+        if (c.run.error) out.push(`     run error: ${c.run.error}`);
+        else if (!c.run.exitOk) out.push(`     agent run did not succeed (exit ${c.run.exitCode})`);
+        for (const r of c.assertions) if (!r.pass) out.push(`     - ${r.detail}`);
+      }
+      out.push("");
     }
-    out.push("");
   }
   const s = summarize(cells);
-  out.push(`${s.cells} cell(s): ${s.pass} ✓ pass · ${s.fail} ✗ fail`);
+  out.push(
+    `${s.cells} cell(s): ${paint(String(s.pass), "32", color)} ✓ pass · ${paint(String(s.fail), s.fail ? "31" : "32", color)} ✗ fail`
+  );
   return out.join("\n");
 }
 

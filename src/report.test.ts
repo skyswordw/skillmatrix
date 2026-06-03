@@ -31,6 +31,16 @@ test("renderHuman shows the matrix and failure detail", () => {
   assert.match(out, /2 cell\(s\): 1 ✓ pass · 1 ✗ fail/);
 });
 
+test("renderHuman: color toggles ANSI, quiet hides failure detail", () => {
+  const cells = [cell("t1", "claude-code", true), cell("t1", "codex", false)];
+  assert.ok(!renderHuman(cells, { color: false }).includes("\x1b["), "no color => no ANSI");
+  assert.ok(renderHuman(cells, { color: true }).includes("\x1b["), "color => ANSI");
+  const q = renderHuman(cells, { quiet: true });
+  assert.ok(!q.includes("content mismatch"), "quiet hides assertion detail");
+  assert.match(q, /codex ✗/);
+  assert.match(q, /pass · /); // summary still present
+});
+
 test("renderJson is valid and slims stdout", () => {
   const parsed = JSON.parse(renderJson([cell("t1", "codex", false)]));
   assert.equal(parsed.summary.fail, 1);

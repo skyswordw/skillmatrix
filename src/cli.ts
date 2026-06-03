@@ -32,10 +32,12 @@ Arguments:
 
 Options:
   -a, --agent <list>   Agents to run: claude-code,codex,all (default: all)
+  -q, --quiet          Matrix only, no failure detail
       --json           Machine-readable JSON output
       --keep           Keep run workspaces for debugging
       --work-dir <d>   Base directory for run workspaces (default: OS temp)
       --timeout <sec>  Per-run timeout in seconds (default: 240)
+      --no-color       Disable ANSI color
   -h, --help           Show this help
   -v, --version        Show version
 
@@ -68,7 +70,7 @@ export function resolveAgents(raw: string | undefined): AgentId[] {
   return res.length ? res : [...ALL_AGENTS];
 }
 
-export function runCli(argv: string[], deps: { executor?: AgentExecutor } = {}): CliResult {
+export function runCli(argv: string[], deps: { executor?: AgentExecutor; color?: boolean } = {}): CliResult {
   let parsed;
   try {
     parsed = parseArgs({
@@ -76,10 +78,12 @@ export function runCli(argv: string[], deps: { executor?: AgentExecutor } = {}):
       allowPositionals: true,
       options: {
         agent: { type: "string", short: "a" },
+        quiet: { type: "boolean", short: "q", default: false },
         json: { type: "boolean", default: false },
         keep: { type: "boolean", default: false },
         "work-dir": { type: "string" },
         timeout: { type: "string" },
+        "no-color": { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
       },
@@ -116,7 +120,8 @@ export function runCli(argv: string[], deps: { executor?: AgentExecutor } = {}):
   if (values.timeout) opts.timeoutMs = Math.max(1, Number(values.timeout)) * 1000;
 
   const cells = runMatrix(tests, deps.executor ?? realExecutor, opts);
-  const output = values.json ? renderJson(cells) : renderHuman(cells);
+  const color = (deps.color ?? false) && !values["no-color"];
+  const output = values.json ? renderJson(cells) : renderHuman(cells, { color, quiet: values.quiet });
   return { output, exitCode: summarize(cells).fail > 0 ? 1 : 0 };
 }
 
@@ -131,7 +136,8 @@ function isMain(): boolean {
 }
 
 if (isMain()) {
-  const res = runCli(process.argv.slice(2));
+  const color = process.stdout.isTTY === true && !process.env.NO_COLOR;
+  const res = runCli(process.argv.slice(2), { color });
   process.stdout.write(res.output.endsWith("\n") ? res.output : res.output + "\n");
   process.exit(res.exitCode);
 }

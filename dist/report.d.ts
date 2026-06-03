@@ -6,7 +6,12 @@ export interface Summary {
     fail: number;
 }
 export declare function summarize(cells: CellResult[]): Summary;
+export interface RenderOptions {
+    color?: boolean;
+    /** Matrix only (test name + per-agent marks), no failure detail. */
+    quiet?: boolean;
+}
 /** Human-readable behavior matrix. */
-export declare function renderHuman(cells: CellResult[]): string;
+export declare function renderHuman(cells: CellResult[], opts?: RenderOptions): string;
 /** Machine-readable report (slimmed: raw stdout/stderr are trimmed to tails). */
 export declare function renderJson(cells: CellResult[]): string;

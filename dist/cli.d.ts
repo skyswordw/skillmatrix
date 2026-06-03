@@ -8,4 +8,5 @@ export interface CliResult {
 export declare function resolveAgents(raw: string | undefined): AgentId[];
 export declare function runCli(argv: string[], deps?: {
     executor?: AgentExecutor;
+    color?: boolean;
 }): CliResult;

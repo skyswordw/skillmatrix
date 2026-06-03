@@ -81,6 +81,17 @@ test("--agent codex runs a single cell", () => {
   }
 });
 
+test("--quiet hides failure detail", () => {
+  const dir = makeProject();
+  try {
+    const out = runCli([dir, "--quiet"], { executor: idle }).output;
+    assert.ok(!out.includes("expected file"), "quiet hides assertion detail");
+    assert.match(out, /make-marker creates the marker/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("no specs exits 2; unknown agent exits 2", () => {
   const empty = mkdtempSync(join(tmpdir(), "smx-empty-"));
   const dir = makeProject();
