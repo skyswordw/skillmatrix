@@ -6,6 +6,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-06-04
+
+Hardening pass (from a multi-lens audit).
+
+### Security
+- Assertion file paths are now confined to the run workspace — absolute paths
+  and `..` escapes are rejected at parse time and at evaluation (previously a
+  spec could read arbitrary host files like `../../../etc/passwd`).
+
+### Fixed
+- File content is CRLF-normalized (`\r\n` → `\n`) before equals/contains/matches,
+  so identical output no longer fails on Windows agents.
+
+### Added
+- `trace` assertion: check the agent's JSON stdout (claude `--output-format json`
+  or codex `--json` JSONL) at a dot-path (`equals` / `contains`) — verify what the
+  skill actually did, not just its filesystem effects.
+- `directory` assertion (assert a path is a directory) and `glob` + optional
+  `count` assertion (assert N files match a pattern).
+
 ## [0.1.1] - 2026-06-04
 
 ### Added

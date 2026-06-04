@@ -1,6 +1,6 @@
 {
   "name": "@skyswordw/skillmatrix",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Behavioral cross-agent testing for agent skills: run a skill headlessly on Claude Code and Codex, assert deterministic outcomes, and get a pass/fail behavior matrix.",
   "type": "module",
   "bin": {

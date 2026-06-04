@@ -2,7 +2,8 @@ export type AgentId = "claude-code" | "codex";
 export declare const ALL_AGENTS: readonly AgentId[];
 /** A single deterministic assertion against the post-run workspace. Exactly one matcher. */
 export interface Assertion {
-    file: string;
+    /** Workspace-relative path. Must not be absolute or escape the workspace. */
+    file?: string;
     exists?: boolean;
     equals?: string;
     contains?: string;
@@ -11,6 +12,17 @@ export interface Assertion {
     json?: {
         path: string;
         equals: unknown;
+    };
+    /** Assert that `file` is a directory. */
+    directory?: boolean;
+    /** Assert files match a glob within the workspace (with optional exact `count`). */
+    glob?: string;
+    count?: number;
+    /** Assert the agent's JSON stdout: value at `path` equals / contains. */
+    trace?: {
+        path: string;
+        equals?: unknown;
+        contains?: string;
     };
 }
 /** A declarative behavioral test for one skill. */

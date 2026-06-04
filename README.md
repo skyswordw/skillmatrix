@@ -69,6 +69,11 @@ Each assertion targets a `file` (relative to the workspace) with exactly one mat
 | `"contains": "..."` | content contains the substring |
 | `"matches": "regex"` | content matches the JS regex (raw content) |
 | `"json": { "path": "a.b.0", "equals": ... }` | the file parses as JSON and the value at the dot-path deep-equals `equals` |
+| `"directory": true` | `file` is a directory |
+| `"glob": "data/*.json", "count": 2` | files match the glob (optional exact `count`; default ≥1) |
+| `"trace": { "path": "is_error", "equals": false }` | the agent's JSON stdout: value at the dot-path equals / `contains` |
+
+File paths are confined to the workspace — absolute paths and `..` escapes are rejected (at parse and at evaluation). Content is CRLF-normalized before matching.
 
 Seed input files into the workspace before the run with a top-level `"files"` map (`{ "data/input.txt": "..." }`), in addition to (or instead of) a `"fixture"` directory.
 

@@ -50,8 +50,8 @@ export function runCell(test, agent, executor, opts = {}) {
     catch (e) {
         run.error = e.message;
     }
-    // Assertions run BEFORE cleanup, against the live workspace.
-    const assertions = test.assert.map((a) => evaluateAssertion(workspace, a));
+    // Assertions run BEFORE cleanup, against the live workspace (+ captured stdout for `trace`).
+    const assertions = test.assert.map((a) => evaluateAssertion(workspace, a, { stdout: run.stdout }));
     const pass = run.ran && run.exitOk && assertions.every((r) => r.pass);
     if (!opts.keep) {
         try {

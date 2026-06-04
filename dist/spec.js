@@ -1,5 +1,5 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, isAbsolute } from "node:path";
 import { ALL_AGENTS } from "./types.js";
 const AGENT_SET = new Set(ALL_AGENTS);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "dist-test", "tmp"]);
@@ -7,14 +7,26 @@ function parseAssertion(a, specPath, i) {
     if (typeof a !== "object" || a === null)
         throw new Error(`${specPath}: assert[${i}] must be an object`);
     const o = a;
-    if (typeof o.file !== "string" || !o.file.trim())
-        throw new Error(`${specPath}: assert[${i}].file is required`);
-    const out = { file: o.file };
+    const out = {};
     let matchers = 0;
+    if (o.file !== undefined) {
+        if (typeof o.file !== "string" || !o.file.trim())
+            throw new Error(`${specPath}: assert[${i}].file must be a non-empty string`);
+        if (isAbsolute(o.file) || o.file.split(/[\\/]/).includes("..")) {
+            throw new Error(`${specPath}: assert[${i}].file must be a workspace-relative path without ".." segments`);
+        }
+        out.file = o.file;
+    }
     if (o.exists !== undefined) {
         if (typeof o.exists !== "boolean")
             throw new Error(`${specPath}: assert[${i}].exists must be a boolean`);
         out.exists = o.exists;
+        matchers++;
+    }
+    if (o.directory !== undefined) {
+        if (typeof o.directory !== "boolean")
+            throw new Error(`${specPath}: assert[${i}].directory must be a boolean`);
+        out.directory = o.directory;
         matchers++;
     }
     for (const key of ["equals", "contains", "matches"]) {
@@ -25,6 +37,21 @@ function parseAssertion(a, specPath, i) {
             matchers++;
         }
     }
+    if (o.glob !== undefined) {
+        if (typeof o.glob !== "string" || !o.glob.trim())
+            throw new Error(`${specPath}: assert[${i}].glob must be a non-empty string`);
+        out.glob = o.glob;
+        matchers++;
+        if (o.count !== undefined) {
+            if (typeof o.count !== "number" || !Number.isInteger(o.count) || o.count < 0) {
+                throw new Error(`${specPath}: assert[${i}].count must be a non-negative integer`);
+            }
+            out.count = o.count;
+        }
+    }
+    else if (o.count !== undefined) {
+        throw new Error(`${specPath}: assert[${i}].count requires "glob"`);
+    }
     if (o.json !== undefined) {
         const j = o.json;
         if (typeof j !== "object" || j === null || typeof j.path !== "string" || !("equals" in j)) {
@@ -33,8 +60,27 @@ function parseAssertion(a, specPath, i) {
         out.json = { path: j.path, equals: j.equals };
         matchers++;
     }
-    if (matchers === 0)
-        throw new Error(`${specPath}: assert[${i}] needs one of exists/equals/contains/matches/json`);
+    if (o.trace !== undefined) {
+        const t = o.trace;
+        if (typeof t !== "object" || t === null || typeof t.path !== "string" || (!("equals" in t) && typeof t.contains !== "string")) {
+            throw new Error(`${specPath}: assert[${i}].trace must be { path: string, equals: <value> | contains: string }`);
+        }
+        const tr = { path: t.path };
+        if ("equals" in t)
+            tr.equals = t.equals;
+        if (typeof t.contains === "string")
+            tr.contains = t.contains;
+        out.trace = tr;
+        matchers++;
+    }
+    if (matchers === 0) {
+        throw new Error(`${specPath}: assert[${i}] needs a matcher (exists/equals/contains/matches/json/directory/glob/trace)`);
+    }
+    const needsFile = out.exists !== undefined || out.equals !== undefined || out.contains !== undefined ||
+        out.matches !== undefined || out.json !== undefined || out.directory !== undefined;
+    if (needsFile && out.file === undefined) {
+        throw new Error(`${specPath}: assert[${i}] requires "file"`);
+    }
     return out;
 }
 export function parseSpec(raw, specPath) {

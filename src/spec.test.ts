@@ -25,7 +25,7 @@ test("parseSpec: agent subset and fixture", () => {
 test("parseSpec: validation errors", () => {
   assert.throws(() => parseSpec({ skill: "s", prompt: "p", assert: [{ file: "a", exists: true }] }, "x"), /name/);
   assert.throws(() => parseSpec({ name: "t", skill: "s", prompt: "p", assert: [] }, "x"), /assert/);
-  assert.throws(() => parseSpec({ name: "t", skill: "s", prompt: "p", assert: [{ file: "a" }] }, "x"), /needs one of/);
+  assert.throws(() => parseSpec({ name: "t", skill: "s", prompt: "p", assert: [{ file: "a" }] }, "x"), /needs a matcher/);
   assert.throws(
     () => parseSpec({ name: "t", skill: "s", prompt: "p", agents: ["gemini"], assert: [{ file: "a", exists: true }] }, "x"),
     /unknown agent/
