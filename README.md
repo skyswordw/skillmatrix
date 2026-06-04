@@ -77,6 +77,14 @@ File paths are confined to the workspace — absolute paths and `..` escapes are
 
 Seed input files into the workspace before the run with a top-level `"files"` map (`{ "data/input.txt": "..." }`), in addition to (or instead of) a `"fixture"` directory.
 
+[`examples/scaffold-report`](./examples/scaffold-report) is a runnable example that exercises the `directory`, `glob`+`count`, and `json` matchers — verified passing on both Claude Code and Codex:
+
+```bash
+npx @skyswordw/skillmatrix examples/scaffold-report
+# scaffold-report builds the report tree
+#   claude-code ✓  ·  codex ✓
+```
+
 ## CLI
 
 ```

@@ -1,0 +1,12 @@
+{
+  "name": "scaffold-report builds the report tree",
+  "skill": "./skills/scaffold-report",
+  "prompt": "Use your scaffold-report skill now to scaffold the report. Then stop.",
+  "agents": ["claude-code", "codex"],
+  "assert": [
+    { "file": "out", "directory": true },
+    { "glob": "out/*.txt", "count": 2 },
+    { "file": "out/report.json", "json": { "path": "status", "equals": "ok" } },
+    { "file": "out/a.txt", "equals": "alpha" }
+  ]
+}
